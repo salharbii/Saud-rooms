@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useDB, useMonth, Load, Modal, PayModal, Badge, money, MONTHS } from '@/components/ui';
-import { monthReport, today, dateFor, dYM, ym } from '@/lib/data';
+import { monthReport, today, dateFor, dYM, ym, roomNo, roomLabel } from '@/lib/data';
 import { r2 } from '@/lib/calc';
 import { supabase, must } from '@/lib/supabase';
 
@@ -28,7 +28,7 @@ function RoomForm({ room, tenant, mode, y, m, onClose, onSaved }) {
     } catch (e) { setMsg(e.message); }
   }
   return (
-    <Modal title={`غرفة ${room.id} – ${mode === 'add' ? 'إضافة مستأجر' : mode === 'edit' ? 'تعديل' : 'الإيجار والعداد'}`} onClose={onClose}>
+    <Modal title={`غرفة ${roomLabel(room.id)} – ${mode === 'add' ? 'إضافة مستأجر' : mode === 'edit' ? 'تعديل' : 'الإيجار والعداد'}`} onClose={onClose}>
       {mode !== 'room' && <>
         <label>اسم المستأجر<input value={f.name} onChange={set('name')} /></label>
         <label>رقم الجوال<input value={f.phone} onChange={set('phone')} inputMode="tel" /></label>
@@ -102,7 +102,7 @@ export default function Rooms() {
     return (
       <div key={r.id} className="card">
         <div className="row" style={{ justifyContent: 'space-between', marginTop: 0 }}>
-          <b>غرفة {r.id}</b>
+          <b>غرفة {roomNo(r.id)}</b>
           <span className={'badge ' + (t ? 'occ' : 'vac')}>{t ? 'مشغولة' : 'شاغرة'}</span>
         </div>
         <p style={{ margin: '8px 0 2px' }}>{t ? t.name : '—'}</p>
@@ -129,7 +129,7 @@ export default function Rooms() {
     );
   };
 
-  const groups = [[1, 'المجموعة الأولى – غرف 1 إلى 10'], [2, 'المجموعة الثانية – غرف 11 إلى 20']];
+  const groups = [[1, 'المجموعة الأولى – غرف 1 إلى 10'], [2, 'المجموعة الثانية – غرف 1 إلى 10']];
   return (
     <>
       <h1>الغرف – {MONTHS[m - 1]} {y}</h1>

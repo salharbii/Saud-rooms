@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { useParams } from 'next/navigation';
 import { useDB, Load, PayModal, Badge, money, MONTHS } from '@/components/ui';
-import { electricityMap, tenantStatement, nowYM } from '@/lib/data';
+import { electricityMap, tenantStatement, nowYM, roomLabel } from '@/lib/data';
 import { supabase, must } from '@/lib/supabase';
 
 const METHODS = { cash: 'نقداً', transfer: 'تحويل', card: 'بطاقة', other: 'أخرى' };
@@ -15,7 +15,7 @@ export default function Statement() {
   const bad = Load({ db, err });
   if (bad) return bad;
   const tenants = db.tenants.filter((t) => t.room_id === roomId).sort((a, b) => b.start_date.localeCompare(a.start_date));
-  if (!tenants.length) return <><h1>غرفة {roomId}</h1><p className="muted">لا يوجد مستأجرون سابقون لهذه الغرفة.</p></>;
+  if (!tenants.length) return <><h1>غرفة {roomLabel(roomId)}</h1><p className="muted">لا يوجد مستأجرون سابقون لهذه الغرفة.</p></>;
   const t = tenants.find((x) => x.id === sel) || tenants.find((x) => x.active) || tenants[0];
   const { y, m } = nowYM();
   const emap = electricityMap(db);
@@ -40,7 +40,7 @@ export default function Statement() {
 
   return (
     <>
-      <h1>كشف حساب – غرفة {roomId}</h1>
+      <h1>كشف حساب – غرفة {roomLabel(roomId)}</h1>
       <div className="card">
         <b>{t.name}</b> {t.active ? <span className="badge occ">مستأجر حالي</span> : <span className="badge vac">مُخلى {t.end_date}</span>}
         <p className="muted" style={{ margin: '4px 0' }}>{t.phone || ''} • بداية الإيجار: {t.start_date}</p>

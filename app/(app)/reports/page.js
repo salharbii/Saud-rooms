@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { useDB, useMonth, Load, Badge, money, MONTHS, STATUS } from '@/components/ui';
-import { monthReport } from '@/lib/data';
+import { monthReport, roomLabel, roomNo } from '@/lib/data';
 import { r2 } from '@/lib/calc';
 
 const est = (a, p) => { a = Number(a) || 0; p = Number(p) || 0; return p <= 0 ? 'unpaid' : p >= a ? 'paid' : 'partial'; };
@@ -36,12 +36,12 @@ export default function Reports() {
   const oldRows = allRows.filter((r) => !r.active);
   const rows = allRows.filter((r) =>
     (r.active || showOld) && !hidden.includes(r.tenant_id) && (sf === 'all' || r.status === sf) &&
-    (!qq || (/^\d+$/.test(qq) ? r.room_id === +qq : r.tenant.includes(qq))));
+    (!qq || (/^\d+$/.test(qq) ? roomNo(r.room_id) === +qq : r.tenant.includes(qq))));
   const rkeys = ['rent', 'previous_balance', 'total_due', 'paid', 'remaining'];
   const rtot = {}; rkeys.forEach((k) => (rtot[k] = sum(rows, (r) => r[k])));
   const rheads = ['الغرفة', 'المستأجر', 'الإيجار', 'مديونية سابقة', 'إجمالي المستحق', 'المدفوع', 'المتبقي', 'الحالة'];
   const rExcel = () => {
-    const data = rows.map((r) => [r.room_id, r.tenant, ...rkeys.map((k) => r[k]), STATUS[r.status]]);
+    const data = rows.map((r) => [roomLabel(r.room_id), r.tenant, ...rkeys.map((k) => r[k]), STATUS[r.status]]);
     data.push(['', 'الإجمالي', ...rkeys.map((k) => rtot[k]), '']);
     excel(rheads, data, file('rooms'));
   };
@@ -55,7 +55,7 @@ export default function Reports() {
   const mLand = r2(mAll - mTen);
   const mheads = ['التاريخ', 'الغرفة', 'المستأجر', 'الوصف', 'المبلغ', 'المسؤول'];
   const mExcel = () => {
-    const data = maint.map((x) => [x.date, x.room_id, tn(x.tenant_id), x.description, Number(x.amount), x.payer === 'tenant' ? 'المستأجر' : 'المؤجر']);
+    const data = maint.map((x) => [x.date, roomLabel(x.room_id), tn(x.tenant_id), x.description, Number(x.amount), x.payer === 'tenant' ? 'المستأجر' : 'المؤجر']);
     data.push(['الإجمالي', '', '', '', mAll, '']);
     excel(mheads, data, file('maintenance'));
   };
@@ -136,7 +136,7 @@ export default function Reports() {
         <div className="tablewrap" style={{ marginTop: 8 }}><table>
           <thead><tr>{rheads.map((h) => <th key={h}>{h}</th>)}<th className="no-print"></th></tr></thead>
           <tbody>{rows.map((r) => (
-            <tr key={r.tenant_id}><td>{r.room_id}</td><td>{r.tenant}{!r.active && <span className="badge vac" style={{ marginInlineStart: 6 }}>سابق</span>}</td>{rkeys.map((k) => <td key={k}>{money(r[k])}</td>)}<td><Badge s={r.status} /></td>
+            <tr key={r.tenant_id}><td>{roomLabel(r.room_id)}</td><td>{r.tenant}{!r.active && <span className="badge vac" style={{ marginInlineStart: 6 }}>سابق</span>}</td>{rkeys.map((k) => <td key={k}>{money(r[k])}</td>)}<td><Badge s={r.status} /></td>
               <td className="no-print"><button className="btn sm ghost" onClick={() => setHidden([...hidden, r.tenant_id])}>إخفاء</button></td></tr>
           ))}{!rows.length && <tr><td colSpan="9" className="muted">لا بيانات</td></tr>}</tbody>
           <tfoot><tr><td></td><td>الإجمالي</td>{rkeys.map((k) => <td key={k}>{money(rtot[k])}</td>)}<td></td><td className="no-print"></td></tr></tfoot>
@@ -152,7 +152,7 @@ export default function Reports() {
         <div className="tablewrap" style={{ marginTop: 8 }}><table style={{ minWidth: 0 }}>
           <thead><tr>{mheads.map((h) => <th key={h}>{h}</th>)}</tr></thead>
           <tbody>{maint.map((x) => (
-            <tr key={x.id}><td>{x.date}</td><td>{x.room_id}</td><td>{tn(x.tenant_id)}</td><td>{x.description}</td><td>{money(x.amount)}</td><td>{x.payer === 'tenant' ? 'المستأجر' : 'المؤجر'}</td></tr>
+            <tr key={x.id}><td>{x.date}</td><td>{roomLabel(x.room_id)}</td><td>{tn(x.tenant_id)}</td><td>{x.description}</td><td>{money(x.amount)}</td><td>{x.payer === 'tenant' ? 'المستأجر' : 'المؤجر'}</td></tr>
           ))}{!maint.length && <tr><td colSpan="6" className="muted">لا سجلات</td></tr>}</tbody>
           <tfoot><tr><td colSpan="4">الإجمالي</td><td>{money(mAll)}</td><td></td></tr></tfoot>
         </table></div>

@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { useDB, useMonth, Load, money, MONTHS } from '@/components/ui';
 import { supabase, must } from '@/lib/supabase';
-import { today, dYM, ym, landlordMaintenance } from '@/lib/data';
+import { today, dYM, ym, landlordMaintenance, roomLabel } from '@/lib/data';
 
 export default function Maintenance() {
   const { db, err, reload } = useDB();
@@ -34,7 +34,7 @@ export default function Maintenance() {
     } catch (e) { setMsg('خطأ: ' + e.message); }
   }
   const roomSel = (v, f) => (
-    <select value={v} onChange={f}>{db.rooms.map((r) => <option key={r.id} value={r.id}>غرفة {r.id}</option>)}</select>
+    <select value={v} onChange={f}>{db.rooms.map((r) => <option key={r.id} value={r.id}>غرفة {roomLabel(r.id)}</option>)}</select>
   );
   const list = db.maintenance.filter((x) => dYM(x.date) === ym(y, m)).sort((a, b) => b.date.localeCompare(a.date));
   const adjs = db.adjustments.filter((x) => x.year === y && x.month === m);
@@ -80,8 +80,8 @@ export default function Maintenance() {
       <div className="tablewrap"><table style={{ minWidth: 0 }}>
         <thead><tr><th>الغرفة</th><th>التاريخ</th><th>البيان</th><th>المبلغ</th><th>المسؤول</th></tr></thead>
         <tbody>
-          {list.map((x) => <tr key={x.id}><td>{x.room_id}</td><td>{x.date}</td><td>{x.description}</td><td>{money(x.amount)}</td><td>{x.payer === 'tenant' ? 'المستأجر' : 'المؤجر'}</td></tr>)}
-          {adjs.map((x) => { const t = db.tenants.find((q) => q.id === x.tenant_id); return <tr key={x.id}><td>{t?.room_id}</td><td>{MONTHS[x.month - 1]}</td><td>{x.kind === 'expense' ? 'مصروف' : 'خصم'}: {x.reason}</td><td>{money(x.amount)}</td><td>{x.kind === 'expense' ? 'يُضاف' : 'يُخصم'}</td></tr>; })}
+          {list.map((x) => <tr key={x.id}><td>{roomLabel(x.room_id)}</td><td>{x.date}</td><td>{x.description}</td><td>{money(x.amount)}</td><td>{x.payer === 'tenant' ? 'المستأجر' : 'المؤجر'}</td></tr>)}
+          {adjs.map((x) => { const t = db.tenants.find((q) => q.id === x.tenant_id); return <tr key={x.id}><td>{t ? roomLabel(t.room_id) : ''}</td><td>{MONTHS[x.month - 1]}</td><td>{x.kind === 'expense' ? 'مصروف' : 'خصم'}: {x.reason}</td><td>{money(x.amount)}</td><td>{x.kind === 'expense' ? 'يُضاف' : 'يُخصم'}</td></tr>; })}
           {!list.length && !adjs.length && <tr><td colSpan="5" className="muted">لا سجلات</td></tr>}
         </tbody>
       </table></div>
